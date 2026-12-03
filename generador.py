@@ -21,4 +21,6 @@ class Senal:
         return self.amplitud*np.sin(2*np.pi*self.frecuencia*self.t)
 
     def generar_pulso(self):
-        return
+        seno_base = np.sin(2 * np.pi * self.frecuencia * self.t)
+        senal_pulso = np.where(seno_base >= 0, self.amplitud, 0.0)
+        return senal_pulso
