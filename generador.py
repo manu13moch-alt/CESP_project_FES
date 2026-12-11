@@ -10,7 +10,7 @@ class Senal:
         self.duracion = duracion
         self.fs = fs
         # Vector discreto donde esta definida la senal
-        self.t = np.linspace(0,duracion,fs*duracion,endpoint=False)
+        self.t = np.linspace(0, duracion, int(fs*duracion), endpoint=False)
         if self.tipo == "pulso":
             self.valores = self.generar_pulso()
         else:
