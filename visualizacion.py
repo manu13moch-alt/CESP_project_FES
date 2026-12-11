@@ -1,6 +1,6 @@
 import matplotlib.pyplot as plt
 
-def dibujar_senal(senal, titulo="Señal generada"):
+def dibujar_senal_tiempo(senal, titulo="Señal generada"):
     """Dibuja la señal en el dominio del tiempo."""
     plt.figure(figsize=(8, 4))
     plt.plot(senal.t, senal.valores)   # eje X = tiempo, eje Y = valores

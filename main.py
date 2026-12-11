@@ -1,17 +1,41 @@
 from generador import Senal
 from canal import Canal
-from visualizacion import dibujar_senal
+from visualizacion import dibujar_senal_tiempo
 
+def pedir_float_positivo(mensaje):
+    """Función para pedir un número flotante al usuario con manejo de errores."""
+    while True:
+        try:
+            valor = float(input(mensaje))
+            if valor > 0:
+                return valor
+            else:
+                raise ValueError("El valor debe ser positivo.")
+        except ValueError as error:
+            print(f"Error: {error}  Intente nuevamente.")
+
+def pedir_tipo_senal():
+    """Función para pedir al usuario el tipo de señal a generar."""
+    print("Seleccione el tipo de señal a generar:\n1. Seno\n2. Tren de Pulsos\nOpción:")
+    try:
+        opcion = int(input())
+        if opcion != 1 and opcion != 2:
+            raise ValueError("Opción inválida. Debe ser 1 o 2.")
+    except ValueError as error:
+        print(f"Error: {error}  Intente nuevamente.")
+    return opcion
 
 def main():
     """Inicio del simulador CESP."""
-    amplitud = float(input("Ingrese la amplitud de la señal (por ejemplo, 1.0): "))
-    frecuencia = float(input("Ingrese la frecuencia de la señal (por ejemplo, 5.0): "))
-    duracion = float(input("Ingrese la duración de la señal (por ejemplo, 1.0): "))
-    fs = int(input("Ingrese la frecuencia de muestreo (por ejemplo, 1000): "))
-    senal = Senal("seno", amplitud=amplitud, frecuencia=frecuencia, duracion=duracion, fs=fs)
+    amplitud = pedir_float_positivo("Ingrese la amplitud de la señal (por ejemplo, 1.0): ")
+    frecuencia = pedir_float_positivo("Ingrese la frecuencia de la señal (por ejemplo, 5.0): ")
+    duracion = pedir_float_positivo("Ingrese la duración de la simulación (por ejemplo, 1.0): ")
+    fs=frecuencia*50
+    tipo_senal = pedir_tipo_senal()
+    senal = Senal(tipo_senal, amplitud=amplitud, frecuencia=frecuencia, duracion=duracion, fs=fs)
     print("Muestras generadas:", len(senal.valores))
-    dibujar_senal(senal, f"Seno de {frecuencia} Hz")
+    nombre_senal = "Seno" if tipo_senal == 1 else "Tren de pulsos"
+    dibujar_senal_tiempo(senal, f"{nombre_senal} de {frecuencia} Hz")
 
 
 if __name__ == "__main__":
