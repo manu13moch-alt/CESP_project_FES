@@ -8,4 +8,5 @@ def dibujar_senal_tiempo(senal, titulo="Señal generada"):
     plt.xlabel("Tiempo (s)")
     plt.ylabel("Amplitud")
     plt.grid(True)
-    plt.show()
+    plt.show(block=False)
+    plt.pause(0.1)

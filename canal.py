@@ -19,8 +19,17 @@ class Canal:
         factor_atenuacion = 1.0 / (1.0 + 0.05 * self.distancia_m)
         return senal * factor_atenuacion
     
-    def aplicar_awgn(self, senal):
+    def aplicar_awgn(self, senal, snr_db):
         """Añade ruido blanco gaussiano (AWGN)."""
+        # Calculamos la potencia de la señal
+        potencia_senal = np.mean(senal.valores**2)
+        # Calculamos la potencia del ruido según el SNR deseado
+        snr_lineal = 10**(snr_db / 10)
+        potencia_ruido = potencia_senal / snr_lineal
+        # Generamos el ruido gaussiano
+        ruido = np.random.normal(0, np.sqrt(potencia_ruido), senal.valores.shape)
+        return senal.valores + ruido
+
 
     def aplicar_multitrayecto(self, senal):
         """Simula el rebote o reflexión retardada de la señal."""

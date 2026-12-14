@@ -1,6 +1,7 @@
 from generador import Senal
 from canal import Canal
 from visualizacion import dibujar_senal_tiempo
+import matplotlib.pyplot as plt
 
 def pedir_float_positivo(mensaje):
     """Función para pedir un número flotante al usuario con manejo de errores."""
@@ -27,15 +28,24 @@ def pedir_tipo_senal():
 
 def main():
     """Inicio del simulador CESP."""
+    print("Bienvenido al simulador CESP\nPara comenzar, ingrese los parámetros de la señal a generar:")
     amplitud = pedir_float_positivo("Ingrese la amplitud de la señal (por ejemplo, 1.0): ")
     frecuencia = pedir_float_positivo("Ingrese la frecuencia de la señal (por ejemplo, 5.0): ")
     duracion = pedir_float_positivo("Ingrese la duración de la simulación (por ejemplo, 1.0): ")
     fs=frecuencia*50
     tipo_senal = pedir_tipo_senal()
     senal = Senal(tipo_senal, amplitud=amplitud, frecuencia=frecuencia, duracion=duracion, fs=fs)
-    print("Muestras generadas:", len(senal.valores))
     nombre_senal = "Seno" if tipo_senal == 1 else "Tren de pulsos"
-    dibujar_senal_tiempo(senal, f"{nombre_senal} de {frecuencia} Hz")
+    print("Muestras generadas:", len(senal.valores))
+    dibujar_senal_tiempo(senal, f"{nombre_senal} base de {frecuencia} Hz")
+    print("Ahora, ingrese los parámetros del canal inalámbrico:")
+    snr_db = pedir_float_positivo("Ingrese el SNR en dB (por ejemplo, 10): ")
+    canal = Canal(distancia_m=0, snr_db=snr_db, retardo_muestras=0, factor_rebote=0)
+    senal_ruidosa = canal.aplicar_awgn(senal, canal.snr_db)
+    senal.valores = senal_ruidosa  # Actualizamos los valores de la señal con la señal ruidosa
+    dibujar_senal_tiempo(senal, f"{nombre_senal} de {frecuencia} Hz después de pasar por el canal")
+    plt.show()  # Mantener la ventana abierta hasta que el usuario la cierre
+
 
 
 if __name__ == "__main__":
