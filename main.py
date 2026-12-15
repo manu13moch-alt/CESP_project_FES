@@ -56,8 +56,7 @@ def main():
     dibujar_senal_tiempo(senal, f"{nombre_senal} de {frecuencia} Hz después de pasar por el canal")
     plt.show()  # Mantener la ventana abierta hasta que el usuario la cierre
 
-
-
 if __name__ == "__main__":
     main()
 
+#hola
