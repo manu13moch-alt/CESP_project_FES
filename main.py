@@ -46,12 +46,17 @@ def main():
     # Pedimos al usuario los parámetros del canal inalámbrico
     print("Ahora, ingrese los parámetros del canal inalámbrico:")
     snr_db = pedir_float_positivo("Ingrese el SNR en dB (por ejemplo, 10): ")
+    distancia = pedir_float_positivo("Ingrese la distancia en metros (por ejemplo, 10): ")
+    rebote = pedir_float_positivo("Ingrese el factor de rebote (por ejemplo, 0.5): ")
+    retardo = int(pedir_float_positivo("Ingrese el retardo en muestras (por ejemplo, 5): "))
     
     # Creamos el Canal con los parámetros ingresados y aplicamos la distorsión a la señal
-    canal = Canal(distancia_m=0, snr_db=snr_db, retardo_muestras=0, factor_rebote=0)
+    canal = Canal(distancia_m=distancia, snr_db=snr_db, retardo_muestras=retardo, factor_rebote=rebote)
     senal_ruidosa = canal.aplicar_awgn(senal, canal.snr_db)
     senal.valores = senal_ruidosa  # Actualizamos los valores de la señal con la señal ruidosa
-    
+    senal.valores = canal.aplicar_atenuacion(senal.valores)
+    senal.valores = canal.aplicar_multitrayecto(senal.valores)  
+
     # Dibujamos la señal después de pasar por el canal
     dibujar_senal_tiempo(senal, f"{nombre_senal} de {frecuencia} Hz después de pasar por el canal")
     plt.show()  # Mantener la ventana abierta hasta que el usuario la cierre
@@ -59,4 +64,3 @@ def main():
 if __name__ == "__main__":
     main()
 
-#hola

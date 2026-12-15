@@ -16,7 +16,7 @@ class Canal:
             return senal.copy()
         
         #Creamos un factor de atenuación que según la distancia se atenue la amplitud de la señal
-        factor_atenuacion = 1.0 / (1.0 + 0.05 * self.distancia_m)
+        factor_atenuacion = 1.0 / (self.distancia_m)
         return senal * factor_atenuacion
     
     def aplicar_awgn(self, senal, snr_db):
@@ -40,5 +40,5 @@ class Canal:
         # Desplazamos la señal hacia la derecha dejando ceros al principio
         # y la multiplicamos por el factor_rebote porque llega más débil
         if self.retardo_muestras < len(senal):
-         rebote[self.retardo_muestras:] = senal[:-self.retardo_muestras] * self.factor_rebote
+            rebote[self.retardo_muestras:] = senal[:-self.retardo_muestras] * self.factor_rebote
         return senal + rebote
