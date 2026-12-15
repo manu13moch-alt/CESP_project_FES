@@ -3,12 +3,12 @@ from canal import Canal
 from visualizacion import dibujar_senal_tiempo
 import matplotlib.pyplot as plt
 
-def pedir_float_positivo(mensaje):
+def pedir_float_positivo(mensaje, include_zero=False):
     """Función para pedir un número flotante al usuario con manejo de errores."""
     while True:
         try:
             valor = float(input(mensaje))
-            if valor > 0:
+            if valor > 0 or (include_zero and valor == 0):
                 return valor
             else:
                 raise ValueError("El valor debe ser positivo.")
@@ -18,13 +18,15 @@ def pedir_float_positivo(mensaje):
 def pedir_tipo_senal():
     """Función para pedir al usuario el tipo de señal a generar."""
     print("Seleccione el tipo de señal a generar:\n1. Seno\n2. Tren de Pulsos\nOpción:")
-    try:
-        opcion = int(input())
-        if opcion != 1 and opcion != 2:
-            raise ValueError("Opción inválida. Debe ser 1 o 2.")
-    except ValueError as error:
-        print(f"Error: {error}  Intente nuevamente.")
-    return opcion
+    while True:
+        try:
+            opcion = int(input())
+            if opcion != 1 and opcion != 2:
+                raise ValueError("Opción inválida. Debe ser 1 o 2.")
+            return opcion
+        except ValueError as error:
+            print(f"Error: {error}  Intente nuevamente.")
+
 
 def main():
     """Inicio del simulador CESP."""
@@ -41,24 +43,23 @@ def main():
     senal = Senal(tipo_senal, amplitud=amplitud, frecuencia=frecuencia, duracion=duracion, fs=fs)
     nombre_senal = "Seno" if tipo_senal == 1 else "Tren de pulsos"
     print("Muestras generadas:", len(senal.valores))
-    dibujar_senal_tiempo(senal, f"{nombre_senal} base de {frecuencia} Hz")
+    limites_y = dibujar_senal_tiempo(senal, f"{nombre_senal} base de {frecuencia} Hz")
 
     # Pedimos al usuario los parámetros del canal inalámbrico
     print("Ahora, ingrese los parámetros del canal inalámbrico:")
-    snr_db = pedir_float_positivo("Ingrese el SNR en dB (por ejemplo, 10): ")
-    distancia = pedir_float_positivo("Ingrese la distancia en metros (por ejemplo, 10): ")
-    rebote = pedir_float_positivo("Ingrese el factor de rebote (por ejemplo, 0.5): ")
-    retardo = int(pedir_float_positivo("Ingrese el retardo en muestras (por ejemplo, 5): "))
+    snr_db = pedir_float_positivo("Ingrese el SNR en dB (por ejemplo, 10): ", include_zero=True)
+    distancia = pedir_float_positivo("Ingrese la distancia en metros (por ejemplo, 10): ", include_zero=True)
+    rebote = pedir_float_positivo("Ingrese el factor de rebote (por ejemplo, 0.5): ", include_zero=True)
+    retardo = int(pedir_float_positivo("Ingrese el retardo en muestras (por ejemplo, 5): ", include_zero=True   ))
     
     # Creamos el Canal con los parámetros ingresados y aplicamos la distorsión a la señal
     canal = Canal(distancia_m=distancia, snr_db=snr_db, retardo_muestras=retardo, factor_rebote=rebote)
-    senal_ruidosa = canal.aplicar_awgn(senal, canal.snr_db)
-    senal.valores = senal_ruidosa  # Actualizamos los valores de la señal con la señal ruidosa
     senal.valores = canal.aplicar_atenuacion(senal.valores)
     senal.valores = canal.aplicar_multitrayecto(senal.valores)  
+    senal.valores = canal.aplicar_awgn(senal, canal.snr_db) 
 
     # Dibujamos la señal después de pasar por el canal
-    dibujar_senal_tiempo(senal, f"{nombre_senal} de {frecuencia} Hz después de pasar por el canal")
+    dibujar_senal_tiempo(senal, f"{nombre_senal} de {frecuencia} Hz después de pasar por el canal", limites_y=limites_y)
     plt.show()  # Mantener la ventana abierta hasta que el usuario la cierre
 
 if __name__ == "__main__":
