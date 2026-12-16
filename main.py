@@ -1,7 +1,9 @@
 from generador import Senal
 from canal import Canal
 from visualizacion import dibujar_senal_tiempo
+from analisis import Analizador
 import matplotlib.pyplot as plt
+import copy
 
 def pedir_float_positivo(mensaje, include_zero=False):
     """Función para pedir un número flotante al usuario con manejo de errores."""
@@ -54,13 +56,15 @@ def main():
     
     # Creamos el Canal con los parámetros ingresados y aplicamos la distorsión a la señal
     canal = Canal(distancia_m=distancia, snr_db=snr_db, retardo_muestras=retardo, factor_rebote=rebote)
-    senal.valores = canal.aplicar_atenuacion(senal.valores)
-    senal.valores = canal.aplicar_multitrayecto(senal.valores)  
-    senal.valores = canal.aplicar_awgn(senal, canal.snr_db) 
+    senal_mod=copy.deepcopy(senal)
+    senal_mod.valores = canal.aplicar_atenuacion(senal_mod.valores)
+    senal_mod.valores = canal.aplicar_multitrayecto(senal_mod.valores)  
+    senal_mod.valores = canal.aplicar_awgn(senal_mod, canal.snr_db) 
 
     # Dibujamos la señal después de pasar por el canal
-    dibujar_senal_tiempo(senal, f"{nombre_senal} de {frecuencia} Hz después de pasar por el canal", limites_y=limites_y)
+    dibujar_senal_tiempo(senal_mod, f"{nombre_senal} de {frecuencia} Hz después de pasar por el canal", limites_y=limites_y)
     plt.show()  # Mantener la ventana abierta hasta que el usuario la cierre
+
 
 if __name__ == "__main__":
     main()
