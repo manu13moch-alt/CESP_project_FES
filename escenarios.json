@@ -1,0 +1,6 @@
+{
+    "Oficina":       {"distancia_m": 10,  "snr_db": 25, "factor_rebote": 0.6, "retardo_muestras": 3},
+    "Ciudad":        {"distancia_m": 200, "snr_db": 10, "factor_rebote": 0.7, "retardo_muestras": 20},
+    "Campo abierto": {"distancia_m": 500, "snr_db": 15, "factor_rebote": 0.1, "retardo_muestras": 50},
+    "Peor caso":     {"distancia_m": 300, "snr_db": 0,  "factor_rebote": 0.9, "retardo_muestras": 10}
+}
