@@ -1,14 +1,14 @@
 {
     "senal": {
-        "tipo": 2,
-        "amplitud": 50.0,
+        "tipo": 1,
+        "amplitud": 1.0,
         "frecuencia": 5.0,
         "duracion": 1.0
     },
     "canal": {
-        "distancia_m": 0.0,
-        "snr_db": 50.0,
-        "retardo_muestras": 10,
+        "distancia_m": 10.0,
+        "snr_db": 10.0,
+        "retardo_muestras": 5,
         "factor_rebote": 0.5
     }
 }

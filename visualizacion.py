@@ -1,15 +1,16 @@
 import matplotlib.pyplot as plt
 
-def dibujar_senal_tiempo(senal, titulo="Señal generada", limites_y=None):
-    """Dibuja la señal en el tiempo. Si se pasan limites_y, usa esa escala vertical."""
-    plt.figure(figsize=(8, 4))
-    plt.plot(senal.t, senal.valores)
-    if limites_y is not None:
-        plt.ylim(limites_y)          # nos ceñimos a la escala que nos pasan
+def dibujar_comparacion(senal_original, senal_recibida, titulo="Señal original y recibida"):
+    """Dibuja la señal original y la recibida en la misma gráfica."""
+    plt.figure(figsize=(10, 4))
+    plt.plot(senal_recibida.t, senal_recibida.valores,
+             color="tab:orange", alpha=0.6, linewidth=1, label="Recibida (tras el canal)")
+    plt.plot(senal_original.t, senal_original.valores,
+             color="tab:blue", linewidth=2, label="Original")
     plt.title(titulo)
     plt.xlabel("Tiempo (s)")
     plt.ylabel("Amplitud")
-    plt.grid(True)
-    plt.show(block=False)
-    plt.pause(0.1)
-    return plt.gca().get_ylim()      # devolvemos la escala usada
+    plt.legend(loc="upper right")
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+    plt.show()
