@@ -32,12 +32,16 @@ def pedir_tipo_senal():
 
 def pedir_senal():
     """Función para pedir al usuario los parámetros de la señal a generar."""
-    amplitud = pedir_float_positivo("Ingrese la amplitud de la señal (por ejemplo, 1.0): ")
-    frecuencia = pedir_float_positivo("Ingrese la frecuencia de la señal (por ejemplo, 5.0): ")
-    duracion = pedir_float_positivo("Ingrese la duración de la simulación (por ejemplo, 1.0): ")
-    fs=frecuencia*50
-    tipo_senal = pedir_tipo_senal()
-    return Senal(tipo_senal, amplitud=amplitud, frecuencia=frecuencia, duracion=duracion, fs=fs)
+    while True:
+        amplitud = pedir_float_positivo("Ingrese la amplitud de la señal (por ejemplo, 1.0): ")
+        frecuencia = pedir_float_positivo("Ingrese la frecuencia de la señal (por ejemplo, 5.0): ")
+        duracion = pedir_float_positivo("Ingrese la duración de la simulación (por ejemplo, 1.0): ")
+        fs = frecuencia * 50
+        tipo_senal = pedir_tipo_senal()
+        try:
+            return Senal(tipo_senal, amplitud=amplitud, frecuencia=frecuencia, duracion=duracion, fs=fs)
+        except ValueError as error:
+            print(f"Error: {error} Vuelva a introducir los datos.")
 
 def configurar_canal_manual():
     """Función para pedir al usuario los parámetros del canal inalámbrico."""
