@@ -132,11 +132,17 @@ def main():
                 guardar_configuracion(config, ruta)
                 print(f"Configuración guardada en {ruta}.")
         elif opcion == "2":
-            # Lógica para cargar una configuración guardada
             ruta = input("Ingrese el nombre del archivo de configuración a cargar (por ejemplo, config.json): ")
-            config = cargar_configuracion(ruta)
-            senal = Senal(config["senal"]["tipo"], config["senal"]["amplitud"], config["senal"]["frecuencia"], config["senal"]["duracion"], fs=config["senal"]["frecuencia"]*50)
-            canal = Canal(config["canal"]["distancia_m"], config["canal"]["snr_db"], config["canal"]["retardo_muestras"], config["canal"]["factor_rebote"])
+            try:
+                config = cargar_configuracion(ruta)
+                senal = Senal(config["senal"]["tipo"], config["senal"]["amplitud"], config["senal"]["frecuencia"], config["senal"]["duracion"], fs=config["senal"]["frecuencia"]*50)
+                canal = Canal(config["canal"]["distancia_m"], config["canal"]["snr_db"], config["canal"]["retardo_muestras"], config["canal"]["factor_rebote"])
+            except FileNotFoundError:
+                print(f"Error: no existe el archivo '{ruta}'.")
+                continue
+            except (KeyError, ValueError):
+                print(f"Error: el archivo '{ruta}' no tiene el formato correcto.")
+                continue
             ejecutar_simulacion(senal, canal)
         elif opcion == "3":
             print("Saliendo del simulador.")

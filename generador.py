@@ -9,8 +9,11 @@ class Senal:
         self.frecuencia = frecuencia
         self.duracion = duracion
         self.fs = fs
+        numero_muestras = int(fs * duracion)
+        if numero_muestras < 2:
+            raise ValueError("La duración es demasiado corta: la señal no tendría muestras.")
         # Vector discreto donde esta definida la senal
-        self.t = np.linspace(0, duracion, int(fs*duracion), endpoint=False)
+        self.t = np.linspace(0, duracion, numero_muestras, endpoint=False)
         if self.tipo == 2:
             self.valores = self.generar_tren_pulsos()
         else:
