@@ -65,6 +65,13 @@ def nueva_simulacion():
     senal_mod.valores = canal.aplicar_multitrayecto(senal_mod.valores)  
     senal_mod.valores = canal.aplicar_awgn(senal_mod, canal.snr_db) 
 
+    analizador=Analizador()
+    resultados=analizador.generar_reporte(senal,senal_mod)
+    print("\n--- Métricas de calidad en recepción ---")
+    print(f"Potencia media de la señal original: {resultados['potencia_media']}")
+    print(f"Error cuadrático medio (MSE): {resultados ['MSE']}")
+    print(f"Relación señal a ruido (SNR): {resultados ['SNR']}")
+
     # Dibujamos la señal después de pasar por el canal
     dibujar_senal_tiempo(senal_mod, f"{nombre_senal} de {senal.frecuencia} Hz después de pasar por el canal", limites_y=limites_y)
     plt.show()  # Mantener la ventana abierta hasta que el usuario la cierre
