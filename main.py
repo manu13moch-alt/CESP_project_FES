@@ -2,6 +2,7 @@ from generador import Senal
 from canal import Canal
 from visualizacion import dibujar_senal_tiempo
 from analisis import Analizador
+from datos import guardar_configuracion,cargar_configuracion
 import matplotlib.pyplot as plt
 import copy
 
@@ -51,23 +52,29 @@ def nueva_simulacion():
     """Función para iniciar una nueva simulación."""
     # Generamos la señal según los parámetros ingresados
     senal = pedir_senal()
-    nombre_senal = "Seno" if senal.tipo == 1 else "Tren de pulsos"
     print("Muestras generadas:", len(senal.valores))
-    limites_y = dibujar_senal_tiempo(senal, f"{nombre_senal} base de {senal.frecuencia} Hz")
-
-    # Pedimos al usuario los parámetros del canal inalámbrico
+    limites_y = dibujar_senal_tiempo(senal, f"señal base de {senal.frecuencia} Hz")
     canal = configurar_canal()
-    
-    # Creamos el Canal con los parámetros ingresados y aplicamos la distorsión a la señal
-    canal = Canal(distancia_m=canal.distancia_m, snr_db=canal.snr_db, retardo_muestras=canal.retardo_muestras, factor_rebote=canal.factor_rebote)
+    return senal, canal, limites_y
+
+def ejecutar_simulacion(senal, canal, limites_y):
     senal_mod=copy.deepcopy(senal)
     senal_mod.valores = canal.aplicar_atenuacion(senal_mod.valores)
     senal_mod.valores = canal.aplicar_multitrayecto(senal_mod.valores)  
     senal_mod.valores = canal.aplicar_awgn(senal_mod, canal.snr_db) 
 
     # Dibujamos la señal después de pasar por el canal
-    dibujar_senal_tiempo(senal_mod, f"{nombre_senal} de {senal.frecuencia} Hz después de pasar por el canal", limites_y=limites_y)
+    dibujar_senal_tiempo(senal_mod, f"señal modifcada de {senal.frecuencia} Hz después de pasar por el canal", limites_y=limites_y)
     plt.show()  # Mantener la ventana abierta hasta que el usuario la cierre
+
+def crear_config(senal, canal):
+    """Junta los parámetros de la señal y del canal en un diccionario."""
+    return {
+        "senal": {"tipo": senal.tipo, "amplitud": senal.amplitud,
+                  "frecuencia": senal.frecuencia, "duracion": senal.duracion},
+        "canal": {"distancia_m": canal.distancia_m, "snr_db": canal.snr_db,
+                  "retardo_muestras": canal.retardo_muestras, "factor_rebote": canal.factor_rebote},
+    }
 
 def main():
     """Inicio del simulador CESP."""
@@ -77,11 +84,26 @@ def main():
     while True:
         print("Menu principal:\n1. Nueva simulación\n2. Cargar una configuración guardada\n3. Salir")
         opcion = input("Opción:")
+        
         if opcion == "1":
-            nueva_simulacion()
+            senal, canal, limites_y = nueva_simulacion()
+            ejecutar_simulacion(senal, canal, limites_y)
+            
+            guardar_configuracion = input("Desea guardar la configuración actual? (s/n): ").lower()
+            if guardar_configuracion == 's':
+                from datos import guardar_configuracion
+                config = crear_config(senal, canal)
+                ruta = input("Ingrese el nombre del archivo para guardar la configuración (por ejemplo, config.json): ")
+                guardar_configuracion(config, ruta)
+                print(f"Configuración guardada en {ruta}.")
         elif opcion == "2":
             # Lógica para cargar una configuración guardada
-            pass
+            ruta = input("Ingrese el nombre del archivo de configuración a cargar (por ejemplo, config.json): ")
+            config = cargar_configuracion(ruta)
+            senal = Senal(config["senal"]["tipo"], config["senal"]["amplitud"], config["senal"]["frecuencia"], config["senal"]["duracion"], fs=config["senal"]["frecuencia"]*50)
+            canal = Canal(config["canal"]["distancia_m"], config["canal"]["snr_db"], config["canal"]["retardo_muestras"], config["canal"]["factor_rebote"])
+            limites_y = dibujar_senal_tiempo(senal, f"señal base de {senal.frecuencia} Hz")
+            ejecutar_simulacion(senal, canal, limites_y)
         elif opcion == "3":
             print("Saliendo del simulador.")
             break
