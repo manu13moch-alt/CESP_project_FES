@@ -51,13 +51,14 @@ def configurar_canal_manual():
 def elegir_diccionario(diccionarios):
     """Función para elegir un diccionario de parámetros de escenario."""
     print("Seleccione un escenario predefinido:")
-    for i, escenario in enumerate(diccionarios, start=1):
-        print(f"{i}. {escenario['nombre']}")
+    nombres = list(diccionarios.keys())  
+    for i, nombre in enumerate(nombres, start=1):
+        print(f"{i}. {nombre}")
     while True:
         try:
             opcion = int(input("Opción: "))
             if 1 <= opcion <= len(diccionarios):
-                return diccionarios[opcion - 1]
+                return diccionarios[nombres[opcion - 1]]
             else:
                 raise ValueError("Opción inválida.")
         except ValueError as error:
@@ -73,6 +74,8 @@ def configurar_canal():
         elif opcion == "2":
             escenarios = cargar_configuracion("escenarios.json")
             parametros= elegir_diccionario(escenarios)
+            return Canal(distancia_m=parametros["distancia_m"], snr_db=parametros["snr_db"],
+                         retardo_muestras=parametros["retardo_muestras"], factor_rebote=parametros["factor_rebote"])
         else:
             print("Opción inválida. Intente nuevamente.")
 def nueva_simulacion():
