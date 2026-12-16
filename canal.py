@@ -9,6 +9,7 @@ class Canal:
         self.retardo_muestras = retardo_muestras
         self.factor_rebote = factor_rebote
 
+    
     def aplicar_atenuacion(self, senal):
         """Atenúa la señal según la distancia."""
         # Si la distancia es muy corta (<= 1m), asumimos que no pierde fuerza
