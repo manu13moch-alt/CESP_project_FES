@@ -82,7 +82,7 @@ def main():
     # Pedimos al usuario los parámetros de la señal a generar
     print("Bienvenido al simulador CESP\n")
     while True:
-        print("Menu principal:\n1. Nueva simulación\n2. Cargar una configuración guardada\n3. Salir")
+        print("--Menu principal--\n1. Nueva simulación\n2. Cargar una configuración guardada\n3. Salir")
         opcion = input("Opción:")
         if opcion == "1":
             nueva_simulacion()
