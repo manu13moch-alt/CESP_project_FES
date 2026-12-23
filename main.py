@@ -1,9 +1,11 @@
-from generador import Senal, pedir_senal
-from canal import Canal,configurar_canal
+from generador import Senal
+from canal import Canal
+from entrada import pedir_senal, configurar_canal
 from visualizacion import dibujar_comparacion
 from analisis import Analizador
 from datos import cargar_configuracion, guardar_configuracion, crear_config
 import copy
+
 
 def nueva_simulacion():
     """Función para iniciar una nueva simulación."""
@@ -16,16 +18,17 @@ def nueva_simulacion():
 def ejecutar_simulacion(senal, canal):
     """Función para aplicar las distorsiones del canal, calular los datos y mostrarlos."""
     senal_mod=copy.deepcopy(senal)
-    senal_mod.valores = canal.aplicar_atenuacion(senal_mod.valores)
-    senal_mod.valores = canal.aplicar_multitrayecto(senal_mod.valores)  
-    senal_mod.valores = canal.aplicar_awgn(senal_mod.valores) 
+    sin_ruido=copy.deepcopy(senal)
+    sin_ruido.valores, senal_mod.valores = canal.aplicar_canal(senal.valores)
 
+    
     analizador=Analizador()
-    resultados=analizador.generar_reporte(senal,senal_mod)
+    resultados=analizador.generar_reporte(senal,sin_ruido, senal_mod)
     print("\n--- Métricas de calidad en recepción ---")
-    print(f"Potencia media de la señal original: {resultados['potencia_media']}")
-    print(f"Error cuadrático medio (MSE): {resultados ['MSE']}")
-    print(f"Relación señal a ruido (SNR): {resultados ['SNR']}")
+    print(f"Potencia media de la señal original: {resultados['potencia_original']:.4f}")
+    print(f"Potencia media de la señal recibida: {resultados['potencia_recibida']:.4f}")
+    print(f"Error cuadrático medio (MSE): {resultados['MSE']:.6f}")
+    print(f"Relación señal a ruido (SNR): {resultados['SNR']:.2f} dB")
 
     # Dibujamos la señal después de pasar por el canal
     dibujar_comparacion(senal, senal_mod, f"Señal original y recibida después de pasar por el canal")

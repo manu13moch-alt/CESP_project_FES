@@ -11,19 +11,22 @@ class Analizador:
         error_cuadratico= np.mean((senal.valores-senal_mod.valores)**2)
         return error_cuadratico
 
-    def calcular_SNR(self, senal, senal_mod):
-       potencia_senal =np.mean (senal.valores**2)
-       potencia_ruido = np.mean ((senal_mod.valores-senal.valores)**2)
-       if potencia_ruido ==0:
-          return 0
-       snr=10*np.log10(potencia_senal/potencia_ruido)
-       return snr
+    def calcular_SNR(self, sin_ruido, recibida):
+        """Calcula la SNR en dB."""
+        ruido = recibida.valores - sin_ruido.valores
+        potencia_senal = np.mean(sin_ruido.valores**2)
+        potencia_ruido = np.mean(ruido**2)
+        if potencia_ruido == 0:
+            return float("inf")
+        return 10 * np.log10(potencia_senal / potencia_ruido)
 
-    def generar_reporte(self,senal,senal_mod):
-       "Devuelve un diccionario con los resultados del análisis de la señal"
-       return {
-           "potencia_media": self.calcular_potencia_media(senal),
-           "MSE": self.calcular_MSE(senal, senal_mod),
-           "SNR": self.calcular_SNR(senal, senal_mod)
-       }
+    def generar_reporte(self, original, sin_ruido, recibida):
+        """Devuelve un diccionario con los resultados del análisis."""
+        return {
+            "potencia_original": self.calcular_potencia_media(original),
+            "potencia_recibida": self.calcular_potencia_media(recibida),
+            "MSE": self.calcular_MSE(original, recibida),
+            "SNR": self.calcular_SNR(sin_ruido, recibida)
+        }
+
     
