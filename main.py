@@ -2,7 +2,7 @@ from generador import Senal, pedir_senal
 from canal import Canal,configurar_canal
 from visualizacion import dibujar_comparacion
 from analisis import Analizador
-from datos import cargar_configuracion, guardar_configuracion, crear_config, guardar_simulación
+from datos import cargar_configuracion, guardar_configuracion, crear_config
 import copy
 
 def nueva_simulacion():
